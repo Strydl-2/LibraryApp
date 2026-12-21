@@ -3,16 +3,27 @@ using CommunityToolkit.Mvvm.Input;
 using LibraryApp.Data;
 using LibraryApp.Models;
 using System.Collections.ObjectModel;
+
 namespace LibraryApp.ViewModels;
 
 public partial class BooksViewModel : ObservableObject
 {
     private readonly ILibraryRepository _repository;
-
+    private int _editingId;
+    private bool _editingIsAvailable = true;
     public ObservableCollection<Book> Books { get; } = [];
 
     [ObservableProperty]
     private bool _isBusy;
+
+    [ObservableProperty]
+    private Book? _selectedBook;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FormTitle))]
+    private bool _isEditing;
+
+    public string FormTitle => IsEditing ? "Edit book" : "Add a book";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
@@ -32,6 +43,7 @@ public partial class BooksViewModel : ObservableObject
     public bool HasFormError => !string.IsNullOrEmpty(FormError);
 
     public BooksViewModel(ILibraryRepository repository) => _repository = repository;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
@@ -50,6 +62,19 @@ public partial class BooksViewModel : ObservableObject
         }
     }
 
+    partial void OnSelectedBookChanged(Book? value)
+    {
+        if (value is null) return;
+
+        _editingId = value.Id;
+        _editingIsAvailable = value.IsAvailable;
+        BookTitle = value.Title;
+        BookAuthor = value.Author;
+        BookYear = value.Year.ToString();
+        FormError = "";
+        IsEditing = true;
+    }
+
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
     {
@@ -64,9 +89,11 @@ public partial class BooksViewModel : ObservableObject
 
         var book = new Book
         {
+            Id = _editingId,
             Title = BookTitle.Trim(),
             Author = BookAuthor.Trim(),
-            Year = year
+            Year = year,
+            IsAvailable = _editingIsAvailable
         };
 
         await _repository.SaveBookAsync(book);
@@ -78,11 +105,18 @@ public partial class BooksViewModel : ObservableObject
         !string.IsNullOrWhiteSpace(BookTitle) &&
         !string.IsNullOrWhiteSpace(BookAuthor);
 
+    [RelayCommand]
+    private void Cancel() => ClearForm();
+
     private void ClearForm()
     {
+        _editingId = 0;
+        _editingIsAvailable = true;
         BookTitle = "";
         BookAuthor = "";
         BookYear = "";
         FormError = "";
+        IsEditing = false;
+        SelectedBook = null;
     }
 }

@@ -39,6 +39,13 @@ public class SqliteLibraryRepository : ILibraryRepository
                        .OrderBy(b => b.Title)
                        .ToListAsync();
     }
+    public async Task<int> SaveBookAsync(Book book)
+    {
+        var db = await ConnectAsync();
+        if (book.Id == 0) await db.InsertAsync(book);
+        else await db.UpdateAsync(book);
+        return book.Id;
+    }
     private static async Task SeedBooksIfEmptyAsync(SQLiteAsyncConnection db)
     {
         int existing = await db.Table<Book>().CountAsync();

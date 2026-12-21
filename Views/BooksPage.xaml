@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LibraryApp.ViewModels"
+             xmlns:models="clr-namespace:LibraryApp.Models"
+             x:Class="LibraryApp.Views.BooksPage"
+             x:DataType="vm:BooksViewModel"
+             Title="Books">
+
+    <Grid RowDefinitions="Auto, *" Padding="16" RowSpacing="12">
+
+        <Grid ColumnDefinitions="*, Auto">
+            <Label Text="Books" Style="{StaticResource PageTitle}" />
+            <ActivityIndicator Grid.Column="1"
+                               IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}" />
+        </Grid>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Books}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Book">
+                    <Border Style="{StaticResource Card}">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding Details}" Style="{StaticResource CardSubtitle}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1"
+                                   Text="{Binding StatusText}"
+                                   Style="{StaticResource StatusLabel}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

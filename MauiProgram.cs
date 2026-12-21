@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using LibraryApp.Data;
+using LibraryApp.ViewModels;
+using LibraryApp.Views;
+using Microsoft.Extensions.Logging;
 
 namespace LibraryApp
 {
@@ -18,6 +21,10 @@ namespace LibraryApp
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+            string databasePath = Path.Combine(FileSystem.AppDataDirectory, "library.db3");
+            builder.Services.AddSingleton<ILibraryRepository>(_ => new SqliteLibraryRepository(databasePath));
+            builder.Services.AddSingleton<BooksViewModel>();
+            builder.Services.AddSingleton<BooksPage>();
 
             return builder.Build();
         }

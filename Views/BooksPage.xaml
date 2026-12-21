@@ -29,6 +29,13 @@
                 <Label Text="Year" Style="{StaticResource FieldLabel}" />
                 <Entry Text="{Binding BookYear}" Keyboard="Numeric" />
 
+                <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding IsEditing}">
+                    <Label Text="Out of service"
+                           Style="{StaticResource FieldLabel}"
+                           VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding BookOutOfService}" />
+                </Grid>
+
                 <Label Text="{Binding FormError}"
                        IsVisible="{Binding HasFormError}"
                        Style="{StaticResource ErrorLabel}" />
@@ -62,7 +69,16 @@
                             </VerticalStackLayout>
                             <Label Grid.Column="1"
                                    Text="{Binding StatusText}"
-                                   Style="{StaticResource StatusLabel}" />
+                                   Style="{StaticResource StatusLabel}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label"
+                                                 Binding="{Binding IsOutOfService}"
+                                                 Value="True">
+                                        <Setter Property="TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
                         </Grid>
                     </Border>
                 </DataTemplate>

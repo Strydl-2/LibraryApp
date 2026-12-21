@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using LibraryApp.Models;
 using SQLite;
+
 namespace LibraryApp.Data;
 
 public class SqliteLibraryRepository : ILibraryRepository
@@ -17,6 +18,7 @@ public class SqliteLibraryRepository : ILibraryRepository
         _databasePath = databasePath;
         Debug.WriteLine($"Database: {_databasePath}");
     }
+
     private async Task<SQLiteAsyncConnection> ConnectAsync()
     {
         if (_connection is not null) return _connection;
@@ -32,13 +34,17 @@ public class SqliteLibraryRepository : ILibraryRepository
         }
         finally { _gate.Release(); }
     }
+
     public async Task<IReadOnlyList<Book>> GetBooksAsync()
     {
         var db = await ConnectAsync();
         return await db.Table<Book>()
-                       .OrderBy(b => b.Title)
+                       .OrderBy(b => b.IsOutOfService)
+                       .ThenByDescending(b => b.IsAvailable)
+                       .ThenBy(b => b.Title)
                        .ToListAsync();
     }
+
     public async Task<int> SaveBookAsync(Book book)
     {
         var db = await ConnectAsync();
@@ -46,15 +52,16 @@ public class SqliteLibraryRepository : ILibraryRepository
         else await db.UpdateAsync(book);
         return book.Id;
     }
+
     private static async Task SeedBooksIfEmptyAsync(SQLiteAsyncConnection db)
     {
         int existing = await db.Table<Book>().CountAsync();
         if (existing > 0) return;
 
         await db.InsertAllAsync(new[]
-{
+        {
             new Book { Title = "Harry Potter ve Felsefe Taşı", Author = "J. K. Rowling", Year = 1997 },
-            new Book { Title = "Olimpos Kahramanları: Athena'nın İzi", Author = "Rick Riordan", Year = 2012 },
+            new Book { Title = "Athena'nın İzi", Author = "Rick Riordan", Year = 2012 },
             new Book { Title = "Hayvan Çiftliği", Author = "George Orwell", Year = 1945 },
             new Book { Title = "Kürk Mantolu Madonna", Author = "Sabahattin Ali", Year = 1943 },
             new Book { Title = "Açlık Oyunları", Author = "Suzanne Collins", Year = 2008 },

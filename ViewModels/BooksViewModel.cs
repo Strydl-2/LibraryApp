@@ -11,6 +11,7 @@ public partial class BooksViewModel : ObservableObject
     private readonly ILibraryRepository _repository;
     private int _editingId;
     private bool _editingIsAvailable = true;
+
     public ObservableCollection<Book> Books { get; } = [];
 
     [ObservableProperty]
@@ -35,6 +36,9 @@ public partial class BooksViewModel : ObservableObject
 
     [ObservableProperty]
     private string _bookYear = "";
+
+    [ObservableProperty]
+    private bool _bookOutOfService;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFormError))]
@@ -71,6 +75,7 @@ public partial class BooksViewModel : ObservableObject
         BookTitle = value.Title;
         BookAuthor = value.Author;
         BookYear = value.Year.ToString();
+        BookOutOfService = value.IsOutOfService;
         FormError = "";
         IsEditing = true;
     }
@@ -93,7 +98,8 @@ public partial class BooksViewModel : ObservableObject
             Title = BookTitle.Trim(),
             Author = BookAuthor.Trim(),
             Year = year,
-            IsAvailable = _editingIsAvailable
+            IsAvailable = _editingIsAvailable,
+            IsOutOfService = BookOutOfService
         };
 
         await _repository.SaveBookAsync(book);
@@ -115,6 +121,7 @@ public partial class BooksViewModel : ObservableObject
         BookTitle = "";
         BookAuthor = "";
         BookYear = "";
+        BookOutOfService = false;
         FormError = "";
         IsEditing = false;
         SelectedBook = null;

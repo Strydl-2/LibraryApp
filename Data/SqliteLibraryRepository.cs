@@ -53,6 +53,12 @@ public class SqliteLibraryRepository : ILibraryRepository
         return book.Id;
     }
 
+    public async Task DeleteBookAsync(int id)
+    {
+        var db = await ConnectAsync();
+        await db.DeleteAsync<Book>(id);
+    }
+
     private static async Task SeedBooksIfEmptyAsync(SQLiteAsyncConnection db)
     {
         int existing = await db.Table<Book>().CountAsync();

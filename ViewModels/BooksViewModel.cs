@@ -3,12 +3,14 @@ using CommunityToolkit.Mvvm.Input;
 using LibraryApp.Data;
 using LibraryApp.Models;
 using System.Collections.ObjectModel;
+using LibraryApp.Services;
 
 namespace LibraryApp.ViewModels;
 
 public partial class BooksViewModel : ObservableObject
 {
     private readonly ILibraryRepository _repository;
+    private readonly IDialogService _dialogs;
     private int _editingId;
     private bool _editingIsAvailable = true;
 
@@ -46,7 +48,11 @@ public partial class BooksViewModel : ObservableObject
 
     public bool HasFormError => !string.IsNullOrEmpty(FormError);
 
-    public BooksViewModel(ILibraryRepository repository) => _repository = repository;
+    public BooksViewModel(ILibraryRepository repository, IDialogService dialogs)
+    {
+        _repository = repository;
+        _dialogs = dialogs;
+    }
 
     [RelayCommand]
     private async Task LoadAsync()
@@ -125,5 +131,28 @@ public partial class BooksViewModel : ObservableObject
         FormError = "";
         IsEditing = false;
         SelectedBook = null;
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync(Book? book)
+    {
+        if (book is null) return;
+
+        if (!book.IsAvailable)
+        {
+            await _dialogs.AlertAsync("Cannot delete", $"\"{book.Title}\" is on loan and cannot be deleted.");
+            return;
+        }
+
+        bool confirmed = await _dialogs.ConfirmAsync(
+            "Delete book",
+            $"Are you sure you want to delete \"{book.Title}\"?",
+            "Delete",
+            "Cancel");
+        if (!confirmed) return;
+
+        await _repository.DeleteBookAsync(book.Id);
+        if (_editingId == book.Id) ClearForm();
+        await LoadAsync();
     }
 }

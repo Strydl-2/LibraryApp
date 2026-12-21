@@ -62,11 +62,12 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:Book">
                     <Border Style="{StaticResource Card}">
-                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
                             <VerticalStackLayout Spacing="2">
                                 <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
                                 <Label Text="{Binding Details}" Style="{StaticResource CardSubtitle}" />
                             </VerticalStackLayout>
+                            
                             <Label Grid.Column="1"
                                    Text="{Binding StatusText}"
                                    Style="{StaticResource StatusLabel}">
@@ -79,6 +80,12 @@
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
+                            
+                            <Button Grid.Column="2"
+                                    Text="Delete"
+                                    Style="{StaticResource DeleteButton}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:BooksViewModel}}, Path=DeleteCommand}"
+                                    CommandParameter="{Binding .}" />
                         </Grid>
                     </Border>
                 </DataTemplate>

@@ -2,6 +2,7 @@
 using LibraryApp.ViewModels;
 using LibraryApp.Views;
 using Microsoft.Extensions.Logging;
+using LibraryApp.Services;
 
 namespace LibraryApp
 {
@@ -25,6 +26,7 @@ namespace LibraryApp
             builder.Services.AddSingleton<ILibraryRepository>(_ => new SqliteLibraryRepository(databasePath));
             builder.Services.AddSingleton<BooksViewModel>();
             builder.Services.AddSingleton<BooksPage>();
+            builder.Services.AddSingleton<IDialogService, DialogService>();
 
             return builder.Build();
         }

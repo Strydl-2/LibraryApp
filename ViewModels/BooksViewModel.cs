@@ -26,7 +26,7 @@ public partial class BooksViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FormTitle))]
-    [NotifyPropertyChangedFor(nameof(CanLend))]
+
     [NotifyPropertyChangedFor(nameof(CanReturn))]
     private bool _isEditing;
 
@@ -44,7 +44,6 @@ public partial class BooksViewModel : ObservableObject
     private string _bookYear = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanLend))]
     private bool _bookOutOfService;
 
     [ObservableProperty]
@@ -53,7 +52,7 @@ public partial class BooksViewModel : ObservableObject
 
     public bool HasFormError => !string.IsNullOrEmpty(FormError);
 
-    public bool CanLend => IsEditing && _selectedBookIsAvailable && !BookOutOfService;
+    public bool CanLend => IsEditing && _selectedBookIsAvailable && SelectedBook?.IsOutOfService == false;
     public bool CanReturn => IsEditing && !_selectedBookIsAvailable;
 
     [ObservableProperty]

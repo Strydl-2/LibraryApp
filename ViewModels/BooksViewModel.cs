@@ -4,6 +4,7 @@ using LibraryApp.Data;
 using LibraryApp.Models;
 using System.Collections.ObjectModel;
 using LibraryApp.Services;
+using System.Globalization;
 
 namespace LibraryApp.ViewModels;
 
@@ -13,6 +14,7 @@ public partial class BooksViewModel : ObservableObject
     private readonly IDialogService _dialogs;
     private int _editingId;
     private bool _editingIsAvailable = true;
+    private List<Book> _allBooks = [];
 
     public ObservableCollection<Book> Books { get; } = [];
 
@@ -48,6 +50,9 @@ public partial class BooksViewModel : ObservableObject
 
     public bool HasFormError => !string.IsNullOrEmpty(FormError);
 
+    [ObservableProperty]
+    private string _searchText = "";
+
     public BooksViewModel(ILibraryRepository repository, IDialogService dialogs)
     {
         _repository = repository;
@@ -61,16 +66,33 @@ public partial class BooksViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            var books = await _repository.GetBooksAsync();
-            Books.Clear();
-            foreach (var book in books)
-                Books.Add(book);
+            _allBooks = (await _repository.GetBooksAsync()).ToList();
+            ApplyFilter();
         }
         finally
         {
             IsBusy = false;
         }
     }
+
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+
+    private void ApplyFilter()
+    {
+        string query = SearchText.Trim();
+        var shown = query.Length == 0
+            ? _allBooks
+            : _allBooks.Where(b => Matches(b.Title, query) || Matches(b.Author, query)).ToList();
+
+        Books.Clear();
+        foreach (var book in shown)
+            Books.Add(book);
+    }
+
+    private static bool Matches(string text, string query) =>
+        CultureInfo.InvariantCulture.CompareInfo.IndexOf(
+            text, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
 
     partial void OnSelectedBookChanged(Book? value)
     {

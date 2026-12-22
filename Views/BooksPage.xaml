@@ -7,7 +7,7 @@
              x:DataType="vm:BooksViewModel"
              Title="Books">
 
-    <Grid RowDefinitions="Auto, Auto, *" Padding="16" RowSpacing="12">
+    <Grid RowDefinitions="Auto, Auto, Auto, *" Padding="16" RowSpacing="12">
 
         <Grid ColumnDefinitions="*, Auto">
             <Label Text="Books" Style="{StaticResource PageTitle}" />
@@ -58,7 +58,12 @@
             </VerticalStackLayout>
         </Border>
 
-        <CollectionView Grid.Row="2"
+
+        <SearchBar Grid.Row="2"
+                   Placeholder="Search by title or author"
+                   Text="{Binding SearchText}" />
+
+        <CollectionView Grid.Row="3"
                         ItemsSource="{Binding Books}"
                         SelectionMode="Single"
                         SelectedItem="{Binding SelectedBook}">

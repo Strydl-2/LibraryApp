@@ -96,6 +96,13 @@
                                    Style="{StaticResource StatusLabel}">
                                 <Label.Triggers>
                                     <DataTrigger TargetType="Label"
+                                                 Binding="{Binding IsAvailable}"
+                                                 Value="False">
+                                        <Setter Property="TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}" />
+                                    </DataTrigger>
+                                    
+                                    <DataTrigger TargetType="Label"
                                                  Binding="{Binding IsOutOfService}"
                                                  Value="True">
                                         <Setter Property="TextColor"

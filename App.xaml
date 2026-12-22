@@ -40,6 +40,8 @@
             
             <Color x:Key="DangerLight">#C62828</Color>
             <Color x:Key="DangerDark">#EF9A9A</Color>
+            <Color x:Key="WarningLight">#B7791F</Color>
+            <Color x:Key="WarningDark">#FFD54F</Color>
 
             <Style x:Key="FieldLabel" TargetType="Label">
                 <Setter Property="FontSize" Value="13" />

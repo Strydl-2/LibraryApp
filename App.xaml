@@ -57,11 +57,8 @@
             </Style>
 
             <Style x:Key="DeleteButton" TargetType="Button">
-                <Setter Property="BackgroundColor" Value="Transparent" />
-                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
-                <Setter Property="FontSize" Value="13" />
-                <Setter Property="Padding" Value="8,0" />
-                <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

@@ -40,9 +40,16 @@
                        IsVisible="{Binding HasFormError}"
                        Style="{StaticResource ErrorLabel}" />
 
-                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8" Margin="0,6,0,0">
+                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8" Margin="0,6,0,0">
                     <Button Text="Save" Command="{Binding SaveCommand}" />
+                    
                     <Button Grid.Column="1"
+                            Text="Delete"
+                            Command="{Binding DeleteCommand}"
+                            IsVisible="{Binding IsEditing}"
+                            Style="{StaticResource DeleteButton}" />
+                    
+                    <Button Grid.Column="2"
                             Text="Cancel"
                             Command="{Binding CancelCommand}"
                             IsVisible="{Binding IsEditing}"
@@ -62,7 +69,7 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:Book">
                     <Border Style="{StaticResource Card}">
-                        <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                             <VerticalStackLayout Spacing="2">
                                 <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
                                 <Label Text="{Binding Details}" Style="{StaticResource CardSubtitle}" />
@@ -81,11 +88,6 @@
                                 </Label.Triggers>
                             </Label>
                             
-                            <Button Grid.Column="2"
-                                    Text="Delete"
-                                    Style="{StaticResource DeleteButton}"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:BooksViewModel}}, Path=DeleteCommand}"
-                                    CommandParameter="{Binding .}" />
                         </Grid>
                     </Border>
                 </DataTemplate>

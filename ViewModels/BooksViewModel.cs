@@ -134,25 +134,25 @@ public partial class BooksViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteAsync(Book? book)
+    private async Task DeleteAsync()
     {
-        if (book is null) return;
+        if (_editingId == 0) return;
 
-        if (!book.IsAvailable)
+        if (!_editingIsAvailable)
         {
-            await _dialogs.AlertAsync("Cannot delete", $"\"{book.Title}\" is on loan and cannot be deleted.");
+            await _dialogs.AlertAsync("Cannot delete", $"\"{BookTitle}\" is on loan and cannot be deleted.");
             return;
         }
 
         bool confirmed = await _dialogs.ConfirmAsync(
             "Delete book",
-            $"Are you sure you want to delete \"{book.Title}\"?",
+            $"Are you sure you want to delete \"{BookTitle}\"?",
             "Delete",
             "Cancel");
         if (!confirmed) return;
 
-        await _repository.DeleteBookAsync(book.Id);
-        if (_editingId == book.Id) ClearForm();
+        await _repository.DeleteBookAsync(_editingId);
+        ClearForm();
         await LoadAsync();
     }
 }

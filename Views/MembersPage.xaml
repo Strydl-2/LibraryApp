@@ -16,17 +16,35 @@
 
         <Border Grid.Row="1" Style="{StaticResource Card}">
             <VerticalStackLayout Spacing="8">
-                <Label Text="Add a member" Style="{StaticResource CardTitle}" />
+                <Label Text="{Binding FormTitle}" Style="{StaticResource CardTitle}" />
                 <Label Text="Name" Style="{StaticResource FieldLabel}" />
                 <Entry Text="{Binding MemberName}" Placeholder="Full name" />
                 <Label Text="Email" Style="{StaticResource FieldLabel}" />
                 <Entry Text="{Binding MemberEmail}" Placeholder="name@example.com" Keyboard="Email" />
                 <Label Text="{Binding FormError}" IsVisible="{Binding HasFormError}" Style="{StaticResource ErrorLabel}" />
-                <Button Text="Save" Command="{Binding SaveCommand}" />
+                
+                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8" Margin="0,6,0,0">
+                    <Button Text="Save" Command="{Binding SaveCommand}" />
+
+                    <Button Grid.Column="1"
+                            Text="Delete"
+                            Command="{Binding DeleteCommand}"
+                            IsVisible="{Binding IsEditing}"
+                            Style="{StaticResource DeleteButton}" />
+
+                    <Button Grid.Column="2"
+                            Text="Cancel"
+                            Command="{Binding CancelCommand}"
+                            IsVisible="{Binding IsEditing}"
+                            Style="{StaticResource SecondaryButton}" />
+                </Grid>
             </VerticalStackLayout>
         </Border>
 
-        <CollectionView Grid.Row="2" ItemsSource="{Binding Members}">
+        <CollectionView Grid.Row="2" 
+                        ItemsSource="{Binding Members}"
+                        SelectionMode="Single"
+                        SelectedItem="{Binding SelectedMember}">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
             </CollectionView.ItemsLayout>

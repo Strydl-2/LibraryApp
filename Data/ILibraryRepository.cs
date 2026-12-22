@@ -8,4 +8,5 @@ public interface ILibraryRepository
     Task DeleteBookAsync(int id);
     Task<IReadOnlyList<Member>> GetMembersAsync();
     Task<int> SaveMemberAsync(Member member);
+    Task DeleteMemberAsync(int memberId);
 }

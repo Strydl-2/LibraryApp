@@ -63,6 +63,11 @@ public class SqliteLibraryRepository : ILibraryRepository
         await db.DeleteAsync<Book>(id);
     }
 
+    public async Task DeleteMemberAsync(int memberId)
+    {
+        var db = await ConnectAsync();
+        await db.DeleteAsync<Member>(memberId);
+    }
 
     public async Task<IReadOnlyList<Member>> GetMembersAsync()
     {

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LibraryApp.ViewModels"
+             xmlns:models="clr-namespace:LibraryApp.Models"
+             x:Class="LibraryApp.Views.MembersPage"
+             x:DataType="vm:MembersViewModel"
+             Title="Members">
+
+    <Grid RowDefinitions="Auto, Auto, *" Padding="16" RowSpacing="12">
+
+        <Grid ColumnDefinitions="*, Auto">
+            <Label Text="Members" Style="{StaticResource PageTitle}" />
+            <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Add a member" Style="{StaticResource CardTitle}" />
+                <Label Text="Name" Style="{StaticResource FieldLabel}" />
+                <Entry Text="{Binding MemberName}" Placeholder="Full name" />
+                <Label Text="Email" Style="{StaticResource FieldLabel}" />
+                <Entry Text="{Binding MemberEmail}" Placeholder="name@example.com" Keyboard="Email" />
+                <Label Text="{Binding FormError}" IsVisible="{Binding HasFormError}" Style="{StaticResource ErrorLabel}" />
+                <Button Text="Save" Command="{Binding SaveCommand}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Members}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Member">
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
+                            <Label Text="{Binding Email}" Style="{StaticResource CardSubtitle}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

@@ -27,6 +27,8 @@ namespace LibraryApp
             builder.Services.AddSingleton<BooksViewModel>();
             builder.Services.AddSingleton<BooksPage>();
             builder.Services.AddSingleton<IDialogService, DialogService>();
+            builder.Services.AddSingleton<MembersViewModel>();
+            builder.Services.AddSingleton<MembersPage>();
 
             return builder.Build();
         }

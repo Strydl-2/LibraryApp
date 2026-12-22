@@ -7,9 +7,9 @@
     Shell.FlyoutBehavior="Disabled"
     Title="LibraryApp">
 
-    <ShellContent
-        Title="Books"
-        ContentTemplate="{DataTemplate views:BooksPage}"
-        Route="BooksPage" />
+    <TabBar>
+        <ShellContent Title="Books" ContentTemplate="{DataTemplate views:BooksPage}" Route="BooksPage" />
+        <ShellContent Title="Members" ContentTemplate="{DataTemplate views:MembersPage}" Route="MembersPage" />
+    </TabBar>
 
 </Shell>

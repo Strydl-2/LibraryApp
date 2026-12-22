@@ -28,7 +28,11 @@ public class SqliteLibraryRepository : ILibraryRepository
             if (_connection is not null) return _connection;
             var connection = new SQLiteAsyncConnection(_databasePath, Flags);
             await connection.CreateTableAsync<Book>();
+            await connection.CreateTableAsync<Member>();
+
             await SeedBooksIfEmptyAsync(connection);
+            await SeedMembersIfEmptyAsync(connection);
+
             _connection = connection;
             return _connection;
         }
@@ -59,6 +63,23 @@ public class SqliteLibraryRepository : ILibraryRepository
         await db.DeleteAsync<Book>(id);
     }
 
+
+    public async Task<IReadOnlyList<Member>> GetMembersAsync()
+    {
+        var db = await ConnectAsync();
+        return await db.Table<Member>()
+                       .OrderBy(m => m.Name)
+                       .ToListAsync();
+    }
+
+    public async Task<int> SaveMemberAsync(Member member)
+    {
+        var db = await ConnectAsync();
+        if (member.Id == 0) await db.InsertAsync(member);
+        else await db.UpdateAsync(member);
+        return member.Id;
+    }
+
     private static async Task SeedBooksIfEmptyAsync(SQLiteAsyncConnection db)
     {
         int existing = await db.Table<Book>().CountAsync();
@@ -73,6 +94,19 @@ public class SqliteLibraryRepository : ILibraryRepository
             new Book { Title = "Açlık Oyunları", Author = "Suzanne Collins", Year = 2008 },
             new Book { Title = "Çanlar Kimin İçin Çalıyor", Author = "Ernest Hemingway", Year = 1940 },
             new Book { Title = "Saatleri Ayarlama Enstitüsü", Author = "Ahmet Hamdi Tanpınar", Year = 1961 }
+        });
+    }
+    private static async Task SeedMembersIfEmptyAsync(SQLiteAsyncConnection db)
+    {
+        int existing = await db.Table<Member>().CountAsync();
+        if (existing > 0) return;
+
+        await db.InsertAllAsync(new[]
+        {
+            new Member { Name = "Ayşe Yılmaz", Email = "ayse.yilmaz@example.com" },
+            new Member { Name = "Mehmet Demir", Email = "mehmet.demir@example.com" },
+            new Member { Name = "Zeynep Kaya", Email = "zeynep.kaya@example.com" },
+            new Member { Name = "Can Öztürk", Email = "can.ozturk@example.com" }
         });
     }
 }

@@ -26,8 +26,8 @@ public partial class BooksViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FormTitle))]
-
     [NotifyPropertyChangedFor(nameof(CanReturn))]
+    [NotifyPropertyChangedFor(nameof(CanLend))]
     private bool _isEditing;
 
     public string FormTitle => IsEditing ? "Edit book" : "Add a book";

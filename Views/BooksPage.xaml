@@ -55,6 +55,12 @@
                             IsVisible="{Binding IsEditing}"
                             Style="{StaticResource SecondaryButton}" />
                 </Grid>
+
+                <Button Text="Lend"
+                        Command="{Binding LendCommand}"
+                        IsVisible="{Binding CanLend}"
+                        Style="{StaticResource SecondaryButton}" />
+                
             </VerticalStackLayout>
         </Border>
 

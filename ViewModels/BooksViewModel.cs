@@ -13,7 +13,7 @@ public partial class BooksViewModel : ObservableObject
     private readonly ILibraryRepository _repository;
     private readonly IDialogService _dialogs;
     private int _editingId;
-    private bool _editingIsAvailable = true;
+    private bool __selectedBookIsAvailable = true;
     private List<Book> _allBooks = [];
 
     public ObservableCollection<Book> Books { get; } = [];
@@ -26,6 +26,7 @@ public partial class BooksViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FormTitle))]
+    [NotifyPropertyChangedFor(nameof(CanLend))]
     private bool _isEditing;
 
     public string FormTitle => IsEditing ? "Edit book" : "Add a book";
@@ -42,6 +43,7 @@ public partial class BooksViewModel : ObservableObject
     private string _bookYear = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanLend))]
     private bool _bookOutOfService;
 
     [ObservableProperty]
@@ -49,6 +51,8 @@ public partial class BooksViewModel : ObservableObject
     private string _formError = "";
 
     public bool HasFormError => !string.IsNullOrEmpty(FormError);
+
+    public bool CanLend => IsEditing && __selectedBookIsAvailable && !BookOutOfService;
 
     [ObservableProperty]
     private string _searchText = "";
@@ -99,13 +103,15 @@ public partial class BooksViewModel : ObservableObject
         if (value is null) return;
 
         _editingId = value.Id;
-        _editingIsAvailable = value.IsAvailable;
+        __selectedBookIsAvailable = value.IsAvailable;
         BookTitle = value.Title;
         BookAuthor = value.Author;
         BookYear = value.Year.ToString();
         BookOutOfService = value.IsOutOfService;
         FormError = "";
         IsEditing = true;
+
+        OnPropertyChanged(nameof(CanLend));
     }
 
     [RelayCommand(CanExecute = nameof(CanSave))]
@@ -126,8 +132,11 @@ public partial class BooksViewModel : ObservableObject
             Title = BookTitle.Trim(),
             Author = BookAuthor.Trim(),
             Year = year,
-            IsAvailable = _editingIsAvailable,
-            IsOutOfService = BookOutOfService
+            IsAvailable = __selectedBookIsAvailable,
+            IsOutOfService = BookOutOfService,
+
+            BorrowerId = SelectedBook?.BorrowerId,
+            BorrowerName = SelectedBook?.BorrowerName ?? "",
         };
 
         await _repository.SaveBookAsync(book);
@@ -142,10 +151,22 @@ public partial class BooksViewModel : ObservableObject
     [RelayCommand]
     private void Cancel() => ClearForm();
 
+
+    [RelayCommand]
+    private async Task LendAsync()
+    {
+        if (SelectedBook is null)
+            return;
+
+        var book = SelectedBook;
+        ClearForm();
+        await Shell.Current.GoToAsync("ChooseMemberPage", new Dictionary<string, object> { ["Book"] = book });
+    }
+
     private void ClearForm()
     {
         _editingId = 0;
-        _editingIsAvailable = true;
+        __selectedBookIsAvailable = true;
         BookTitle = "";
         BookAuthor = "";
         BookYear = "";
@@ -160,7 +181,7 @@ public partial class BooksViewModel : ObservableObject
     {
         if (_editingId == 0) return;
 
-        if (!_editingIsAvailable)
+        if (!__selectedBookIsAvailable)
         {
             await _dialogs.AlertAsync("Cannot delete", $"\"{BookTitle}\" is on loan and cannot be deleted.");
             return;

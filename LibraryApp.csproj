@@ -79,6 +79,9 @@
 	  <Compile Update="Views\MembersPage.xaml.cs">
 	    <DependentUpon>MembersPage.xaml</DependentUpon>
 	  </Compile>
+	  <Compile Update="Views\ChooseMemberPage.xaml.cs">
+	    <DependentUpon>ChooseMemberPage.xaml</DependentUpon>
+	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -86,6 +89,9 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Views\MembersPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Views\ChooseMemberPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	</ItemGroup>

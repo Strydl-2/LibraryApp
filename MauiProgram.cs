@@ -30,6 +30,9 @@ namespace LibraryApp
             builder.Services.AddSingleton<MembersViewModel>();
             builder.Services.AddSingleton<MembersPage>();
 
+            builder.Services.AddTransient<ChooseMemberViewModel>();
+            builder.Services.AddTransient<ChooseMemberPage>();
+
             return builder.Build();
         }
     }

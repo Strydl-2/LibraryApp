@@ -60,7 +60,12 @@
                         Command="{Binding LendCommand}"
                         IsVisible="{Binding CanLend}"
                         Style="{StaticResource SecondaryButton}" />
-                
+
+                <Button Text="Mark as returned"
+                        Command="{Binding ReturnCommand}"
+                        IsVisible="{Binding CanReturn}"
+                        Style="{StaticResource SecondaryButton}" />
+
             </VerticalStackLayout>
         </Border>
 
